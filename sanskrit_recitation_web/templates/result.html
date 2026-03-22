@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recitation Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav">
+            <a href="{{ url_for('index') }}" class="brand">Chanda–Melodic Recitation</a>
+            <div class="nav-links">
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('how_it_works') }}">How it Works</a>
+                <a href="{{ url_for('limitations') }}">Limitations</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-grid">
+        <section class="card">
+            <h1>Generated Output</h1>
+            <p class="muted">Total synthesized duration: {{ total_duration }} seconds</p>
+        </section>
+
+        <section class="card">
+            <h2>Original Verse</h2>
+            <p class="verse">{{ original_verse }}</p>
+        </section>
+
+        <section class="card">
+            <h2>Analysis</h2>
+            <div class="result-meta">
+                <div><strong>Selected Meter:</strong> {{ selected_meter }}</div>
+                <div><strong>Selected Melody:</strong> {{ selected_melody }}</div>
+            </div>
+
+            <div class="token-box">
+                <h3>Tokenized Syllable-like Units</h3>
+                <div class="chip-wrap">
+                    {% for token in syllables %}
+                        <span class="chip">{{ token }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="token-box">
+                <h3>Detected Laghu/Guru Pattern</h3>
+                <div class="chip-wrap">
+                    {% for lg in laghu_guru %}
+                        <span class="chip {% if lg == 'G' %}chip-guru{% else %}chip-laghu{% endif %}">{{ lg }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Generated Audio</h2>
+            <audio controls class="audio-player">
+                <source src="{{ url_for('static', filename=audio_file) }}" type="audio/wav" />
+                Your browser does not support the audio element.
+            </audio>
+            <a class="primary-btn inline-btn" href="{{ url_for('static', filename=audio_file) }}" download>Download WAV</a>
+        </section>
+
+        <section class="card">
+            <h2>How this output was generated</h2>
+            <p>{{ explanation }}</p>
+            <a href="{{ url_for('index') }}" class="secondary-btn">Generate another</a>
+        </section>
+    </main>
+</body>
+</html>

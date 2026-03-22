@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How It Works</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav">
+            <a href="{{ url_for('index') }}" class="brand">Chanda–Melodic Recitation</a>
+            <div class="nav-links">
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('how_it_works') }}" class="active">How it Works</a>
+                <a href="{{ url_for('limitations') }}">Limitations</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-grid">
+        <section class="card">
+            <h1>How It Works</h1>
+            <ol class="steps">
+                <li>Accepts Sanskrit verse from text area or uploaded text file.</li>
+                <li>Splits text into simple syllable-like units using a lightweight Devanagari rule set.</li>
+                <li>Estimates laghu/guru labels with heuristic rules.</li>
+                <li>Applies selected metrical framework to produce duration sequence.</li>
+                <li>Applies selected melodic framework to produce pitch sequence.</li>
+                <li>Synthesizes chant-like audio using sine waves with short pauses.</li>
+                <li>Stores WAV in static/generated and presents playback + download.</li>
+            </ol>
+            <a href="{{ url_for('index') }}" class="secondary-btn">Back to Home</a>
+        </section>
+    </main>
+</body>
+</html>

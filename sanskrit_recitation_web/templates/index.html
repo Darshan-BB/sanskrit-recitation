@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chanda–Melodic Sanskrit Recitation PoC</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav">
+            <a href="{{ url_for('index') }}" class="brand">Chanda–Melodic Recitation</a>
+            <div class="nav-links">
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('how_it_works') }}">How it Works</a>
+                <a href="{{ url_for('limitations') }}">Limitations</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-grid">
+        <section class="card intro-card">
+            <h1>Chanda–Melodic Constrained Sanskrit Recitation</h1>
+            <p>
+                Proof-of-Concept system that combines simple metrical constraints (chanda-like rhythm)
+                and melodic constraints (pitch movement) to produce synthetic Sanskrit recitation audio.
+            </p>
+        </section>
+
+        <section class="card form-card">
+            <h2>Generate Recitation</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-wrap">
+                        {% for category, message in messages %}
+                            <div class="flash {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('generate') }}" enctype="multipart/form-data" id="recitationForm">
+                <label for="verse_text">Sanskrit Verse Input</label>
+                <textarea id="verse_text" name="verse_text" rows="6" placeholder="Enter Devanagari Sanskrit verse here...">{{ sample_verse }}</textarea>
+
+                <label for="verse_file">Or upload a text file (.txt)</label>
+                <input id="verse_file" type="file" name="verse_file" accept=".txt" />
+
+                <div class="dual-grid">
+                    <div>
+                        <label for="meter">Metrical Framework</label>
+                        <select id="meter" name="meter">
+                            {% for meter in meters %}
+                                <option value="{{ meter }}" {% if meter == default_meter %}selected{% endif %}>{{ meter }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="melody">Melodic Framework</label>
+                        <select id="melody" name="melody">
+                            {% for melody in melodies %}
+                                <option value="{{ melody }}" {% if melody == default_melody %}selected{% endif %}>{{ melody }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn">Generate Chant Audio</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

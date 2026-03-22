@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Limitations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav">
+            <a href="{{ url_for('index') }}" class="brand">Chanda–Melodic Recitation</a>
+            <div class="nav-links">
+                <a href="{{ url_for('about') }}">About</a>
+                <a href="{{ url_for('how_it_works') }}">How it Works</a>
+                <a href="{{ url_for('limitations') }}" class="active">Limitations</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-grid">
+        <section class="card">
+            <h1>Current Limitations</h1>
+            <ul class="steps">
+                <li>Uses simplified syllable segmentation and laghu/guru estimation rules.</li>
+                <li>Does not model full Sanskrit phonetics, sandhi, or traditional chanting schools.</li>
+                <li>Meter and melody frameworks are compact demo patterns only.</li>
+                <li>Audio is synthetic sine-wave chanting, not human-quality vocal synthesis.</li>
+                <li>Designed for PoC demonstration, not for authoritative ritual recitation.</li>
+            </ul>
+            <a href="{{ url_for('index') }}" class="secondary-btn">Back to Home</a>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container nav">
+            <a href="{{ url_for('index') }}" class="brand">Chanda–Melodic Recitation</a>
+            <div class="nav-links">
+                <a href="{{ url_for('about') }}" class="active">About</a>
+                <a href="{{ url_for('how_it_works') }}">How it Works</a>
+                <a href="{{ url_for('limitations') }}">Limitations</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-grid">
+        <section class="card">
+            <h1>About This PoC</h1>
+            <p>
+                This project is a hackathon-ready proof of concept for computational Sanskrit recitation.
+                It combines simplified chanda-inspired rhythm constraints with melody-inspired pitch constraints
+                and generates chant-like WAV audio from Unicode Sanskrit verse input.
+            </p>
+            <p>
+                The focus is conceptual feasibility and modular engineering, not full linguistic perfection.
+            </p>
+            <a href="{{ url_for('index') }}" class="secondary-btn">Back to Home</a>
+        </section>
+    </main>
+</body>
+</html>
