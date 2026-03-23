@@ -41,8 +41,8 @@
             {% endwith %}
 
             <form method="POST" action="{{ url_for('generate') }}" enctype="multipart/form-data" id="recitationForm">
-                <label for="verse_text">Sanskrit Verse Input</label>
-                <textarea id="verse_text" name="verse_text" rows="6" placeholder="Enter Devanagari Sanskrit verse here...">{{ sample_verse }}</textarea>
+                <label for="verse">Sanskrit Verse Input</label>
+                <textarea id="verse" name="verse" rows="6" placeholder="Enter Devanagari Sanskrit verse here...">{{ sample_verse }}</textarea>
 
                 <label for="verse_file">Or upload a text file (.txt)</label>
                 <input id="verse_file" type="file" name="verse_file" accept=".txt" />

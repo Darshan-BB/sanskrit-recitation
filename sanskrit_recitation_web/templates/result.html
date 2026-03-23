@@ -53,12 +53,30 @@
                     {% endfor %}
                 </div>
             </div>
+
+            <div class="token-box">
+                <h3>Applied Durations (seconds)</h3>
+                <div class="chip-wrap">
+                    {% for item in durations %}
+                        <span class="chip">{{ item }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="token-box">
+                <h3>Applied Frequencies (Hz)</h3>
+                <div class="chip-wrap">
+                    {% for item in frequencies %}
+                        <span class="chip">{{ item }}</span>
+                    {% endfor %}
+                </div>
+            </div>
         </section>
 
         <section class="card">
             <h2>Generated Audio</h2>
             <audio controls class="audio-player">
-                <source src="{{ url_for('static', filename=audio_file) }}" type="audio/wav" />
+                <source src="{{ audio_url }}?v={{ range(1000,9999) | random }}" type="audio/wav" />
                 Your browser does not support the audio element.
             </audio>
             <a class="primary-btn inline-btn" href="{{ url_for('static', filename=audio_file) }}" download>Download WAV</a>

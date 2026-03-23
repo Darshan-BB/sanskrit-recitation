@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (form) {
         form.addEventListener("submit", (event) => {
-            const textArea = document.getElementById("verse_text");
+            const textArea = document.getElementById("verse");
             const hasText = textArea && textArea.value.trim().length > 0;
             const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
 

@@ -6,7 +6,7 @@ from flask import Flask, flash, redirect, render_template, request, url_for
 from audio_gen import synthesize_chant
 from melody import MELODY_PATTERNS, get_frequency_sequence
 from rhythm import METER_PATTERNS, apply_meter_durations
-from text_processing import analyze_verse
+from text_processing import process_verse
 from utils import allowed_file, ensure_generated_dir, load_default_sample_verse, read_uploaded_text
 
 
@@ -19,7 +19,7 @@ app.secret_key = "hackathon-demo-secret-key"
 
 def _extract_verse_text() -> str:
     """Collect verse text from textarea or uploaded file."""
-    verse_text = (request.form.get("verse_text") or "").strip()
+    verse_text = (request.form.get("verse") or "").strip()
     uploaded_file = request.files.get("verse_file")
 
     if uploaded_file and uploaded_file.filename:
@@ -50,7 +50,7 @@ def generate():
         flash(str(error), "error")
         return redirect(url_for("index"))
 
-    selected_meter = request.form.get("meter") or "Anushtubh (Demo 8-beat cycle)"
+    selected_meter = (request.form.get("meter") or "").strip()
     selected_melody = request.form.get("melody") or "Ascending-Descending Arc"
 
     if not verse_text:
@@ -58,20 +58,36 @@ def generate():
         return redirect(url_for("index"))
 
     # Step 1: text analysis
-    analysis = analyze_verse(verse_text)
+    analysis = process_verse(verse_text)
     syllables = analysis["syllables"]
+    detected_meter = analysis["detected_meter"]
+
+    if selected_meter not in METER_PATTERNS:
+        selected_meter = detected_meter
+    if selected_melody not in MELODY_PATTERNS:
+        selected_melody = "Ascending-Descending Arc"
 
     if not syllables:
         flash("Could not detect syllables. Please provide clearer Sanskrit input.", "error")
         return redirect(url_for("index"))
 
     # Step 2: rhythm + melody constraints
-    durations, applied_meter = apply_meter_durations(analysis["laghu_guru"], selected_meter)
-    frequencies, applied_melody = get_frequency_sequence(selected_melody, len(syllables))
+    durations, applied_meter = apply_meter_durations(
+        analysis["laghu_guru"],
+        selected_meter,
+        segment_syllable_counts=analysis.get("segment_syllable_counts", []),
+    )
+    frequencies, applied_melody = get_frequency_sequence(
+        selected_melody,
+        len(syllables),
+        laghu_guru=analysis["laghu_guru"],
+        segment_syllable_counts=analysis.get("segment_syllable_counts", []),
+        syllables=syllables,
+    )
 
     # Step 3: audio synthesis
     ensure_generated_dir(GENERATED_DIR)
-    output_name = f"chant_{uuid4().hex}.wav"
+    output_name = f"recitation_{uuid4().hex}.wav"
     output_path = GENERATED_DIR / output_name
     total_duration = synthesize_chant(durations, frequencies, output_path)
 
@@ -81,15 +97,21 @@ def generate():
         "A sine-wave based chanting signal is synthesized with tiny pauses between syllables."
     )
 
+    audio_url = url_for("static", filename=f"generated/{output_name}")
+
     return render_template(
         "result.html",
         original_verse=verse_text,
         syllables=syllables,
         laghu_guru=analysis["laghu_guru"],
         selected_meter=selected_meter,
+        detected_meter=detected_meter,
         selected_melody=selected_melody,
         applied_meter=applied_meter,
         applied_melody=[round(freq, 2) for freq in applied_melody],
+        durations=[round(item, 4) for item in durations],
+        frequencies=[round(item, 2) for item in frequencies],
+        audio_url=audio_url,
         audio_file=f"generated/{output_name}",
         total_duration=round(total_duration, 2),
         explanation=short_explanation,
