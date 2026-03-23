@@ -72,16 +72,17 @@ def generate():
         return redirect(url_for("index"))
 
     # Step 2: rhythm + melody constraints
+    segment_syllable_counts = analysis.get("segment_syllable_counts", [])
     durations, applied_meter = apply_meter_durations(
         analysis["laghu_guru"],
         selected_meter,
-        segment_syllable_counts=analysis.get("segment_syllable_counts", []),
+        segment_syllable_counts=segment_syllable_counts,
     )
     frequencies, applied_melody = get_frequency_sequence(
         selected_melody,
         len(syllables),
         laghu_guru=analysis["laghu_guru"],
-        segment_syllable_counts=analysis.get("segment_syllable_counts", []),
+        segment_syllable_counts=segment_syllable_counts,
         syllables=syllables,
     )
 
@@ -89,7 +90,25 @@ def generate():
     ensure_generated_dir(GENERATED_DIR)
     output_name = f"recitation_{uuid4().hex}.wav"
     output_path = GENERATED_DIR / output_name
-    total_duration = synthesize_chant(durations, frequencies, output_path)
+
+    boundary_indices: set[int] = set()
+    running = 0
+    for count in segment_syllable_counts:
+        running += max(0, int(count))
+        if running > 0:
+            boundary_indices.add(running - 1)
+
+    pause_duration = 0.03 if selected_meter == "Anushtubh (Demo 8-beat cycle)" else 0.085
+    boundary_pause_duration = 0.125 if selected_meter == "Anushtubh (Demo 8-beat cycle)" else 0.29
+
+    total_duration = synthesize_chant(
+        durations,
+        frequencies,
+        output_path,
+        boundary_indices=boundary_indices,
+        pause_duration=pause_duration,
+        boundary_pause_duration=boundary_pause_duration,
+    )
 
     short_explanation = (
         "The verse is split into syllable-like units, each labeled as laghu (short) or guru (long). "
@@ -112,6 +131,7 @@ def generate():
         durations=[round(item, 4) for item in durations],
         frequencies=[round(item, 2) for item in frequencies],
         audio_url=audio_url,
+        audio_name=output_name,
         audio_file=f"generated/{output_name}",
         total_duration=round(total_duration, 2),
         explanation=short_explanation,

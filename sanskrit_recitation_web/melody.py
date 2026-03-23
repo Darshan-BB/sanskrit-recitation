@@ -33,7 +33,7 @@ def _build_arc_semitones(syllable_count: int, peak: float = 7.0) -> List[float]:
 
 
 def _build_flat_semitones(syllable_count: int) -> List[float]:
-    micro_pattern = [0.0, 0.05, 0.0, -0.05, 0.0, 0.03, 0.0, -0.03]
+    micro_pattern = [0.0, 0.02, 0.0, -0.02, 0.0, 0.015, 0.0, -0.015]
     return _repeat_pattern(micro_pattern, syllable_count)
 
 
@@ -52,21 +52,21 @@ def get_frequency_sequence(
     selected_mode = MELODY_PATTERNS.get(selected_melody, "arc")
     if selected_mode == "flat":
         semitone_path = _build_flat_semitones(syllable_count)
-        effective_base_frequency = base_frequency * 0.95
+        effective_base_frequency = base_frequency * 0.93
     else:
-        dynamic_peak = min(12.0, 7.5 + max(0, syllable_count - 12) * 0.08)
+        dynamic_peak = min(15.0, 10.5 + max(0, syllable_count - 10) * 0.12)
         semitone_path = _build_arc_semitones(syllable_count, peak=dynamic_peak)
-        semitone_path = [item - 2.0 for item in semitone_path]
-        effective_base_frequency = base_frequency * 1.05
+        semitone_path = [item - 4.0 for item in semitone_path]
+        effective_base_frequency = base_frequency * 1.08
 
     if laghu_guru:
         adjusted: List[float] = []
         for index, base in enumerate(semitone_path):
             lg = laghu_guru[index] if index < len(laghu_guru) else "L"
             if lg == "G":
-                adjusted.append(base + (0.9 if selected_mode == "arc" else 0.08))
+                adjusted.append(base + (1.25 if selected_mode == "arc" else 0.04))
             else:
-                adjusted.append(base - (0.35 if selected_mode == "arc" else 0.03))
+                adjusted.append(base - (0.5 if selected_mode == "arc" else 0.02))
         semitone_path = adjusted
 
     if segment_syllable_counts:
@@ -80,7 +80,7 @@ def get_frequency_sequence(
         boosted: List[float] = []
         for index, value in enumerate(semitone_path):
             if index in boundary_indices:
-                boosted.append(value + (1.1 if selected_mode == "arc" else 0.05))
+                boosted.append(value + (1.6 if selected_mode == "arc" else 0.03))
             else:
                 boosted.append(value)
         semitone_path = boosted
@@ -90,7 +90,7 @@ def get_frequency_sequence(
         for index, value in enumerate(semitone_path):
             token = syllables[index] if index < len(syllables) else ""
             token_seed = sum(ord(char) for char in token)
-            text_jitter = ((token_seed % 7) - 3) * (0.22 if selected_mode == "arc" else 0.04)
+            text_jitter = ((token_seed % 7) - 3) * (0.3 if selected_mode == "arc" else 0.02)
             text_shaped.append(round(value + text_jitter, 3))
         semitone_path = text_shaped
 

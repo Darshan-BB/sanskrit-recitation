@@ -9,18 +9,18 @@ METER_PATTERNS = {
 
 METER_DURATION_STYLE = {
     "Anushtubh (Demo 8-beat cycle)": {
-        "laghu": 0.155,
-        "guru": 0.275,
+        "laghu": 0.14,
+        "guru": 0.245,
         "cycle": 8,
         "accent_positions": {4, 8},
-        "accent_boost": 1.06,
+        "accent_boost": 1.05,
     },
     "Tristubh-like (Demo 11-beat cycle)": {
-        "laghu": 0.245,
-        "guru": 0.465,
+        "laghu": 0.305,
+        "guru": 0.61,
         "cycle": 11,
         "accent_positions": {5, 8, 11},
-        "accent_boost": 1.16,
+        "accent_boost": 1.22,
     },
 }
 
@@ -60,8 +60,9 @@ def apply_meter_durations(
     accent_boost = float(style["accent_boost"])
     laghu_duration = float(style["laghu"])
     guru_duration = float(style["guru"])
-    verse_length_boost = 1.0 + min(0.2, max(0, syllable_count - 16) * 0.004)
+    verse_length_boost = 1.0 + min(0.28, max(0, syllable_count - 12) * 0.008)
     structure_stride = max(2, syllable_count // cycle)
+    count_profile_strength = min(0.2, abs(syllable_count - cycle) * 0.012)
 
     boundary_indices: set[int] = set()
     if segment_syllable_counts:
@@ -84,21 +85,32 @@ def apply_meter_durations(
             duration *= accent_boost
 
         if chosen_meter == "Tristubh-like (Demo 11-beat cycle)" and position == 6:
-            duration *= 1.18
+            duration *= 1.26
         if chosen_meter == "Anushtubh (Demo 8-beat cycle)" and position in {1, 5}:
-            duration *= 0.93
+            duration *= 0.9
 
         if index in boundary_indices:
             if chosen_meter == "Anushtubh (Demo 8-beat cycle)":
-                duration *= 1.06
+                duration *= 1.07
             else:
-                duration *= 1.12
+                duration *= 1.2
 
         if (index + 1) % structure_stride == 0:
             if chosen_meter == "Anushtubh (Demo 8-beat cycle)":
                 duration *= 1.04
             else:
-                duration *= 1.1
+                duration *= 1.16
+
+        # Make duration arrays audibly diverge as syllable count changes,
+        # not just by array length.
+        progress = (index + 1) / max(1, syllable_count)
+        if chosen_meter == "Anushtubh (Demo 8-beat cycle)":
+            # Slight forward-leaning cadence for shorter cycle.
+            duration *= 1.0 - (count_profile_strength * 0.45) + (count_profile_strength * 0.9 * progress)
+        else:
+            # Expanded, wave-like phrasing for longer cycle.
+            wave = 1.0 + (count_profile_strength * (0.5 - abs(0.5 - progress)) * 1.8)
+            duration *= wave
 
         duration *= verse_length_boost
 

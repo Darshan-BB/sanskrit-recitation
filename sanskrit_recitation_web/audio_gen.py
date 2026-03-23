@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import List
+from typing import List, Set
 import wave
 
 import numpy as np
@@ -22,16 +22,25 @@ def synthesize_chant(
     durations: List[float],
     frequencies: List[float],
     output_path: Path,
+    boundary_indices: Set[int] | None = None,
     sample_rate: int = 22050,
-    pause_duration: float = 0.05,
+    pause_duration: float = 0.04,
+    boundary_pause_duration: float = 0.15,
 ) -> float:
     """Synthesize chanting-like WAV audio from durations and pitch sequence."""
     step_count = min(len(durations), len(frequencies))
     if step_count == 0:
         raise ValueError("No valid syllable timing/frequency data to synthesize.")
 
+    boundary_indices = boundary_indices or set()
+
     pieces: List[np.ndarray] = []
-    pause = np.zeros(int(sample_rate * pause_duration), dtype=np.float32)
+    pause = np.zeros(max(1, int(sample_rate * pause_duration)), dtype=np.float32)
+    boundary_pause_variants = [
+        np.zeros(max(1, int(sample_rate * boundary_pause_duration * factor)), dtype=np.float32)
+        for factor in (0.92, 1.0, 1.08)
+    ]
+    boundary_counter = 0
 
     for index in range(step_count):
         duration = max(0.05, float(durations[index]))
@@ -44,7 +53,11 @@ def synthesize_chant(
         waveform *= _build_envelope(sample_count, sample_rate)
 
         pieces.append(waveform.astype(np.float32))
-        pieces.append(pause)
+        if index in boundary_indices:
+            pieces.append(boundary_pause_variants[boundary_counter % len(boundary_pause_variants)])
+            boundary_counter += 1
+        else:
+            pieces.append(pause)
 
     full_wave = np.concatenate(pieces)
     peak = float(np.max(np.abs(full_wave))) if len(full_wave) else 1.0
